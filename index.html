@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,62 +14,67 @@ body{
     padding:20px;
 }
 
-h1{
-    margin-bottom:20px;
+button{
+    padding:12px 20px;
+    font-size:18px;
+    margin:5px;
+    cursor:pointer;
 }
 
 textarea{
     width:90%;
-    max-width:1000px;
     height:120px;
     font-size:20px;
     padding:10px;
-    border:none;
-    border-radius:10px;
 }
 
 #output{
-    margin-top:25px;
-    min-height:120px;
-    font-size:42px;
+    margin-top:20px;
+    min-height:100px;
+    font-size:40px;
     word-wrap:break-word;
 }
 
-button{
-    padding:10px 20px;
-    font-size:18px;
-    border:none;
-    border-radius:10px;
-    cursor:pointer;
-    margin-top:15px;
-}
-
-#status{
-    margin-top:10px;
-    opacity:0.7;
+#app{
+    display:none;
 }
 </style>
 </head>
 <body>
 
-<h1>WD GASTER LANGUAGE</h1>
+<div id="survey">
+    <h1>WD GASTER LANGUAGE</h1>
 
-<textarea id="input" placeholder="Type here..."></textarea>
+    <p>What are you using?</p>
 
-<br>
+    <button onclick="setMode('pc')">🖥️ PC</button>
+    <button onclick="setMode('mobile')">📱 Mobile</button>
 
-<button onclick="copyOutput()">Copy Output</button>
+    <p>
+        Notice: If you are on mobile and choose PC,
+        Wingdings may not work correctly.
+    </p>
+</div>
 
-<div id="status"></div>
+<div id="app">
 
-<div id="output"></div>
+    <h2 id="modeText"></h2>
+
+    <textarea id="input" placeholder="Type here..."></textarea>
+
+    <br>
+
+    <button onclick="copyOutput()">Copy Output</button>
+
+    <div id="output"></div>
+
+</div>
 
 <script>
-const input = document.getElementById("input");
-const output = document.getElementById("output");
-const statusText = document.getElementById("status");
 
-const fallbackMap = {
+let mode = "";
+
+const mobileMap = {
 a:"✌",
 b:"👌",
 c:"👍",
@@ -98,51 +103,59 @@ y:"✡",
 z:"☪"
 };
 
-function hasWingdings() {
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
+const input = document.getElementById("input");
+const output = document.getElementById("output");
 
-    ctx.font = "40px Arial";
-    const normal = ctx.measureText("ABCDEFGHIJKLMNOPQRSTUVWXYZ").width;
+function setMode(selectedMode){
 
-    ctx.font = "40px Wingdings";
-    const wingdings = ctx.measureText("ABCDEFGHIJKLMNOPQRSTUVWXYZ").width;
+    mode = selectedMode;
 
-    return normal !== wingdings;
+    document.getElementById("survey").style.display = "none";
+    document.getElementById("app").style.display = "block";
+
+    if(mode === "pc"){
+
+        document.getElementById("modeText").textContent =
+        "PC Mode (Real Wingdings)";
+
+        output.style.fontFamily = "Wingdings";
+
+        input.addEventListener("input", updatePC);
+
+    }else{
+
+        document.getElementById("modeText").textContent =
+        "Mobile Mode";
+
+        input.addEventListener("input", updateMobile);
+
+    }
 }
 
-const useWingdings = hasWingdings();
-
-if (useWingdings) {
-
-    statusText.textContent = "Real Wingdings Mode";
-
-    output.style.fontFamily = "Wingdings";
-
-    input.addEventListener("input", () => {
-        output.textContent = input.value;
-    });
-
-} else {
-
-    statusText.textContent = "Mobile Compatibility Mode";
-
-    input.addEventListener("input", () => {
-        let result = "";
-
-        for (const char of input.value) {
-            result += fallbackMap[char.toLowerCase()] || char;
-        }
-
-        output.style.fontFamily = "Arial";
-        output.textContent = result;
-    });
-
+function updatePC(){
+    output.textContent = input.value;
 }
 
-function copyOutput() {
+function updateMobile(){
+
+    let result = "";
+
+    for(const char of input.value){
+
+        const lower = char.toLowerCase();
+
+        result += mobileMap[lower] || char;
+    }
+
+    output.style.fontFamily = "Arial";
+
+    output.textContent = result;
+}
+
+function copyOutput(){
     navigator.clipboard.writeText(output.textContent);
 }
+
 </script>
 
 </body>
